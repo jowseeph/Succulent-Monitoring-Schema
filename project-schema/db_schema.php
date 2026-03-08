@@ -1,34 +1,33 @@
 CREATE DATABASE IF NOT EXISTS succulent_monitoring;
 USE succulent_monitoring;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   user_id INT AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(50) UNIQUE NOT NULL,
   password VARCHAR(255) NOT NULL,
   email VARCHAR(100) UNIQUE NOT NULL,
   role ENUM('admin','user') NOT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB;
 
-CREATE TABLE humidity (
+CREATE TABLE IF NOT EXISTS humidity (
   humidity_id INT AUTO_INCREMENT PRIMARY KEY,
   humidity_percent DECIMAL(5,2) NOT NULL,
   status VARCHAR(20) NOT NULL,
   recorded_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB;
 
-CREATE TABLE user_logs (
+CREATE TABLE IF NOT EXISTS user_logs (
   log_id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
   humidity_id INT NOT NULL,
-  
-  FOREIGN KEY (user_id) REFERENCES users(user_id),
-  FOREIGN KEY (humidity_id) REFERENCES humidity(humidity_id)
-);
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (humidity_id) REFERENCES humidity(humidity_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 INSERT INTO users (username, password, email, role) VALUES
 ('admin01', 'admin123', 'admin@succulent.com', 'admin'),
-('joseph', 'joseph123', 'joseph@email.com', 'user');
+('joseph', 'joseph123', 'joseph@email.com', 'user'),
 ('rimond', 'rimond123', 'rimond@email.com', 'user');
 
 INSERT INTO humidity (humidity_percent, status) VALUES
